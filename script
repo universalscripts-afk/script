@@ -1,0 +1,141 @@
+-- Key System UI with Multiple Link Options
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Cleanup existing UI if it already exists
+if CoreGui:FindFirstChild("UniversalKeySystem") then
+    CoreGui["UniversalKeySystem"]:Destroy()
+end
+
+local KeySystemGui = Instance.new("ScreenGui", CoreGui)
+KeySystemGui.Name = "UniversalKeySystem"
+KeySystemGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame", KeySystemGui)
+MainFrame.Size = UDim2.new(0, 420, 0, 310)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -155)
+MainFrame.BackgroundColor3 = Color3.fromRGB(11, 13, 18)
+MainFrame.BackgroundTransparency = 0.05
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(0, 255, 204)
+MainStroke.Thickness = 1.2
+MainStroke.Transparency = 0.3
+
+local BgGradient = Instance.new("UIGradient", MainFrame)
+BgGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 22, 31)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 10, 14))
+})
+BgGradient.Rotation = 45
+
+-- Title
+local TitleText = Instance.new("TextLabel", MainFrame)
+TitleText.Size = UDim2.new(1, 0, 0, 40)
+TitleText.Position = UDim2.new(0, 0, 0, 10)
+TitleText.BackgroundTransparency = 1
+TitleText.Text = "AUTHENTICATION REQUIRED"
+TitleText.TextColor3 = Color3.fromRGB(240, 245, 250)
+TitleText.TextSize = 14
+TitleText.Font = Enum.Font.GothamBold
+
+-- Subtitle / Info
+local SubText = Instance.new("TextLabel", MainFrame)
+SubText.Size = UDim2.new(1, -30, 0, 20)
+SubText.Position = UDim2.new(0, 15, 0, 45)
+SubText.BackgroundTransparency = 1
+SubText.Text = "Choose a link option to get your code, then enter it below."
+SubText.TextColor3 = Color3.fromRGB(150, 165, 190)
+SubText.TextSize = 11
+SubText.Font = Enum.Font.GothamMedium
+
+-- Function to create link buttons cleanly
+local function createLinkButton(name, link, yPos)
+    local btn = Instance.new("TextButton", MainFrame)
+    btn.Size = UDim2.new(1, -30, 0, 28)
+    btn.Position = UDim2.new(0, 15, 0, yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
+    btn.BorderSizePixel = 0
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(0, 200, 255)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamMedium
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(40, 50, 70)
+    stroke.Thickness = 1
+
+    btn.MouseButton1Click:Connect(function()
+        if setclipboard then
+            setclipboard(link)
+            local oldText = btn.Text
+            btn.Text = "✓ " .. name .. " (Copied!)"
+            task.wait(2)
+            btn.Text = oldText
+        else
+            btn.Text = link
+        end
+    end)
+end
+
+-- Create the 3 link option buttons
+createLinkButton("🔗 Get Code Option 1", "https://www.robiox.com.py/communities/285176326001/scriptverification", 75)
+createLinkButton("🔗 Get Code Option 2", "https://www.roblox.com.ml/communities/285176326001/scriptverification", 110)
+createLinkButton("🔗 Get Code Option 3", "https://www.roblox.com.am/communities/285176326001/scriptverification", 145)
+
+-- Code Input Box
+local CodeBox = Instance.new("TextBox", MainFrame)
+CodeBox.Size = UDim2.new(1, -30, 0, 36)
+CodeBox.Position = UDim2.new(0, 15, 0, 185)
+CodeBox.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
+CodeBox.BorderSizePixel = 0
+CodeBox.PlaceholderText = "Paste access code here..."
+CodeBox.Text = ""
+CodeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+CodeBox.PlaceholderColor3 = Color3.fromRGB(90, 105, 130)
+CodeBox.TextSize = 12
+CodeBox.Font = Enum.Font.GothamMedium
+Instance.new("UICorner", CodeBox).CornerRadius = UDim.new(0, 6)
+
+local BoxStroke = Instance.new("UIStroke", CodeBox)
+BoxStroke.Color = Color3.fromRGB(40, 50, 70)
+BoxStroke.Thickness = 1
+
+-- Submit / Verify Button
+local SubmitBtn = Instance.new("TextButton", MainFrame)
+SubmitBtn.Size = UDim2.new(1, -30, 0, 36)
+SubmitBtn.Position = UDim2.new(0, 15, 0, 231)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 204)
+SubmitBtn.BorderSizePixel = 0
+SubmitBtn.Text = "VERIFY CODE"
+SubmitBtn.TextColor3 = Color3.fromRGB(11, 13, 18)
+SubmitBtn.TextSize = 12
+SubmitBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 6)
+
+-- Handle Code Verification
+SubmitBtn.MouseButton1Click:Connect(function()
+    local enteredCode = CodeBox.Text
+    local correctCode = "CYBER2026" -- Change this to your valid code
+    
+    if enteredCode == correctCode then
+        SubmitBtn.Text = "SUCCESS!"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+        task.wait(0.5)
+        KeySystemGui:Destroy()
+        print("Access Granted!")
+    else
+        SubmitBtn.Text = "INVALID CODE"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(255, 40, 90)
+        task.wait(1)
+        SubmitBtn.Text = "VERIFY CODE"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 204)
+    end
+end)
